@@ -76,6 +76,18 @@ class CheckVersions(unittest.TestCase):
                            "name: CI\n# extra: test x = go1.26.11\n",
                            ["ci.yml:2: 1.26.11 is neither"])
 
+    # A token followed by a period was missed by the first lookahead
+    # (0047-PLAN deviation, 2026-12-11): a sentence end and an archive name.
+    def test_plant_token_at_sentence_end(self):
+        self.expect_caught(".github/workflows/ci.yml", "name: CI\n",
+                           "name: CI\n# stray: built with go1.27.4.\n",
+                           ["ci.yml:2: 1.27.4 is neither"])
+
+    def test_plant_token_in_archive_name(self):
+        self.expect_caught(".github/workflows/ci.yml", "name: CI\n",
+                           "name: CI\n# stray: go1.27.4.linux-amd64.tar.gz\n",
+                           ["ci.yml:2: 1.27.4 is neither"])
+
     def test_library_version_is_not_a_go_token(self):
         dst = self.copy_tree()
         self.plant(dst, ".github/workflows/ci.yml", "name: CI\n", "name: CI\n# lib v1.26.3 and v1.27.4\n")

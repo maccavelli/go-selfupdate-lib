@@ -321,3 +321,62 @@ Pass 2, 2026-12-11 (fixes of the code review's findings; no Go file changed).
   `check_versions_test.py`; the CHANGELOG heading date rule is in Phase 5
   step 2.
 * **actionlint.** `actionlint` on the workflows: exit 0, empty output.
+
+Pass 3, 2026-12-11 (Phase 5 steps 3 and 4, after the owner's tag).
+
+* **Tag.** The owner tagged `v1.26.4`: annotated, tag object
+  `9d09f5fd525c6ff87ace933a2dcd89c44131050e`, peeled to
+  `70358cb2fdef26c66c2e7fb1d16d0829f44c409b` (`git ls-remote --tags origin
+  'refs/tags/v1.26.4^{}'`). `git for-each-ref refs/tags/v1.26.4
+  --format='%(creatordate:short)'` prints `2026-12-11`, the CHANGELOG
+  heading's date, so step 2 needs no edit.
+* **Step 3, the post-tag pin commit (staged, not committed).** The pointers
+  that name the current release or its commit moved to `v1.26.4` and
+  `70358cb2fdef26c66c2e7fb1d16d0829f44c409b`: `README.md` (current release,
+  `go get`, the workflow pin; the "From `v1.26.4`" status paragraph already
+  spoke of the release as the floor's start and needed no edit),
+  `docs/architecture.md` (current release and commit),
+  `docs/guides/building-releases.md` (the intro, three workflow pins, the
+  `ls-remote` line) and the migration guide (every `go get ...@v1.26.4`, the
+  "gives `v1.26.4`" Check lines including the new section's, the current-release
+  sentence, the section 3 diff pin, the `ls-remote` line, "from `v1.26.4`
+  with 1.27.5", "`v1.17.2` to `v1.26.4` nothing"; a `v1.26.4` sentence and
+  link added beside the `v1.26.3` one). `git grep` for `v1.26.3` outside
+  `docs/decisions` and `docs/reports` now finds only history: the CHANGELOG
+  `v1.26.3` entry and its mention in the `v1.26.4` entry, README.md's floor
+  history, the 0045 index row, the guide's floor history, its `v1.26.3`
+  section and the `from v1.26.3 with 1.27.4` clause, and the checker and its
+  test's `v1.26.3` examples. `python3 scripts/check_versions.py .` exit 0
+  ("ok; floor 1.26.12, toolchain 1.27.5"); `make docs-check` exit 0 (1056
+  links in 123 files, 0 broken); `make check-records` exit 0 (110 records, 0
+  findings); `make markdownlint` exit 0 (0 issues).
+* **Deviation C (2026-12-11, MADR row 24; found by acp-go-sdk2's review of a
+  sibling checker).** `TOKEN`'s lookahead `(?![\w.])` missed a version token
+  followed by a period (`go1.27.4.` at a sentence end, `go1.27.4.linux-amd64`).
+  It is now `(?!\w|\.\d)`: a period then a digit still means a longer
+  version, and `v1.26.x` library versions stay unmatched (the lookbehind is
+  unchanged). Red first: the committed checker (from `git show HEAD:`) under
+  the two new plants, `# stray: built with go1.27.4.` and `# stray:
+  go1.27.4.linux-amd64.tar.gz` in `ci.yml`, failed both with
+  `AssertionError: 0 == 0 : FAIL plant in .github/workflows/ci.yml not
+  caught: exit 0` (13 tests, 2 failures, exit 1). With the fix, `python3
+  scripts/check_versions_test.py` ends `Ran 13 tests ... OK` and each plant
+  exits non-zero naming `ci.yml:2: 1.27.4 is neither`. The `DATA_FILES`
+  allowlist is re-checked against the new pattern: each of the four files
+  still holds hits (`buildinfo_test.go` 2, `gotool.go` 1, `stage_test.go` 3,
+  `githubupdater.go` 1; versions 1.27.1, 1.26.6, 1.27.3), and the tree sweep
+  finds no new hit outside them, so the allowlist stands.
+* **Step 4, tag CI and proxy.** Run 48911120264 (`CI`, push, head
+  `70358cb2fdef`): completed `success`, 18 of 18 jobs `success`. `setup-go`
+  printed go1.27.5 in `validate` (ubuntu-24.04, macos-15, windows-2025),
+  `installer-containers` and `release-rehearsal-check`, and go1.26.12 in
+  `go126`; both `govulncheck` steps (`go126`, `validate (ubuntu-24.04)`)
+  printed "No vulnerabilities found."; the two rehearsal `build` jobs printed
+  go1.26.12, the stand-in's `go` line; the identity legs report `v1.26.4
+  (release) 70358cb2fdef`. The proxy's `v1.26.4.mod` says `go 1.26.12` and
+  `toolchain go1.27.5`; its `.info` names ref `refs/tags/v1.26.4`, hash
+  `70358cb2fdef26c66c2e7fb1d16d0829f44c409b`.
+* **Status.** The PLAN stays `in-progress`: the pin commit and the checker
+  fix above are staged and wait for the owner's commit; V6's final `git grep`
+  is run against that commit. The callers' pin moves (gobble-cli 0088,
+  magic-cli-remote 0258) are their own plans.

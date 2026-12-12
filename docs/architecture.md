@@ -37,8 +37,8 @@ declared `github.com/maccavelli/go-core-lib`, so the module's version
 list starts at `v1.5.0`
 ([0025-MADR](decisions/0025-MADR-align-with-go-sdk-design-practices.md) D7).
 Its current
-release is `v1.26.3`, an annotated tag on commit
-`1dffdc9dee24a7534513dc51c9039408be37c09b`. `v1.5.0`, the first under this
+release is `v1.26.4`, an annotated tag on commit
+`70358cb2fdef26c66c2e7fb1d16d0829f44c409b`. `v1.5.0`, the first under this
 path, is the annotated tag on commit
 `6deaa524cfb28aad90bea97a6d9162e5b4257204`.
 

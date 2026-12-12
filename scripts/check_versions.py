@@ -42,8 +42,11 @@ STALE_ALLOWLIST = ()
 GUIDE = "docs/guides/migrating-from-mcplib-selfupdate.md"
 # Matches `1.27.4` and the `go1.27.4` form (GOTOOLCHAIN=, `toolchain go…`,
 # GOVERSION); the group is the bare version. A `v1.26.3` library version is
-# excluded by the lookbehind (`v` is a word character).
-TOKEN = re.compile(r"(?<![\w.])(?:go)?(1\.2[67]\.\d+)(?![\w.])")
+# excluded by the lookbehind (`v` is a word character). A period after the
+# token ends a sentence or starts an archive suffix (`go1.27.4.`,
+# `go1.27.4.linux-amd64`) and still matches; a period then a digit would be
+# a longer version and does not.
+TOKEN = re.compile(r"(?<![\w.])(?:go)?(1\.2[67]\.\d+)(?!\w|\.\d)")
 SCANNED = (".go", ".sh", ".yml", ".yaml")
 SKIP_DIRS = {".git"}
 SKIP_FILES = {"scripts/check_versions.py", "scripts/check_versions_test.py"}
