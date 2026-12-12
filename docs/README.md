@@ -116,6 +116,8 @@ name, and the files they cite moved with the rename
 | 0045 | PLAN | [Implement Go 1.27.4 as the toolchain and `go 1.26.11` as the floor, and prepare `v1.26.3`](decisions/0045-PLAN-move-toolchain-to-go-1-27-4-and-floor-to-1-26-11.md) | complete |
 | 0046 | MADR | [Move the golangci-lint pin to v2.15.0, settling the one finding at its source](decisions/0046-MADR-move-golangci-lint-to-v2-15-0.md) | accepted |
 | 0046 | PLAN | [Implement the golangci-lint v2.15.0 move](decisions/0046-PLAN-move-golangci-lint-to-v2-15-0.md) | in-progress |
+| 0047 | MADR | [Build and test with Go 1.27.5 through the `toolchain` line, and settle the floor against the same advisories](decisions/0047-MADR-move-toolchain-to-go-1-27-5.md) | accepted |
+| 0047 | PLAN | [Implement Go 1.27.5 as the toolchain and settle the floor](decisions/0047-PLAN-move-toolchain-to-go-1-27-5.md) | in-progress |
 
 ## I want to…
 

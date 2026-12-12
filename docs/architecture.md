@@ -14,18 +14,21 @@ package, and no released binary. `internal/cmd/selfupdate-release` and
 It also hosts the two reusable GitHub Actions workflows that programs using
 `selfupdate` build and publish their releases through.
 
-The module requires Go 1.26.11 and three modules: `golang.org/x/mod v0.42.0`,
+The module requires Go 1.26.12 and three modules: `golang.org/x/mod v0.42.0`,
 `golang.org/x/sys v0.49.0` and `golang.org/x/term v0.47.0`, their releases
 of October 2026
 ([0039-MADR](decisions/0039-MADR-refresh-golang-x-requirements.md)). `go.mod`'s
-`toolchain go1.27.4` line makes CI and the publish workflow's release tools
-build with Go 1.27.4. Go 1.27.2 moved them off ten advisories in 1.27.1's
+`toolchain go1.27.5` line makes CI and the publish workflow's release tools
+build with Go 1.27.5. Go 1.27.2 moved them off ten advisories in 1.27.1's
 standard library ([0018-MADR](decisions/0018-MADR-move-toolchain-to-go-1-27-2.md)),
 1.27.3 off GO-2026-6809, in `crypto/x509`
 ([0029-MADR](decisions/0029-MADR-move-toolchain-to-go-1-27-3-and-floor-to-1-26-10.md)),
-and 1.27.4 off GO-2026-6859, in `net/http`
-([0045-MADR](decisions/0045-MADR-move-toolchain-to-go-1-27-4-and-floor-to-1-26-11.md)).
-The `go` line is 1.26.11, the advisory-free patch of the older supported
+1.27.4 off GO-2026-6859, in `net/http`
+([0045-MADR](decisions/0045-MADR-move-toolchain-to-go-1-27-4-and-floor-to-1-26-11.md)),
+and 1.27.5 off GO-2026-7037, -7038, -7039, -7049, -7051 and -7052, in the
+standard library's `net/http` family, `mime/multipart` and `encoding/json`
+([0047-MADR](decisions/0047-MADR-move-toolchain-to-go-1-27-5.md)).
+The `go` line is 1.26.12, the advisory-free patch of the older supported
 line, because the library needs nothing from 1.27; CI's `go126` job builds,
 vets and tests with it
 ([0025-MADR](decisions/0025-MADR-align-with-go-sdk-design-practices.md) D8,
@@ -70,6 +73,10 @@ scripts/
   check_records.py          the records' names, pairs, statuses and index;
                             --next prints the next number
   check_records_test.py     its offline tests
+  check_versions.py         run by path, never wired into CI: the tree
+                            states one floor and one toolchain (go.mod,
+                            ci.yml, Go-version tokens, current-state prose)
+  check_versions_test.py    its offline tests, one planted break per case
   plant-copy.sh             copies the tree with one planted break, so a
                             new test is seen to fail outside the tree
   go-precheck.sh            the pre-add check
@@ -1015,9 +1022,9 @@ D9; the threat analysis is
     (BusyBox ash and wget, musl) and `buildpack-deps:trixie-curl` (dash
     and bash, both required, and curl), each pinned by digest, as the
     runner's user.
-  - **`go126`,** on Linux, the floor toolchain: Go 1.26.11 from
+  - **`go126`,** on Linux, the floor toolchain: Go 1.26.12 from
     `go-version`, with `GOTOOLCHAIN=local` and a step that requires
-    `go env GOVERSION` to be `go1.26.11`; `go build`; `go vet` for
+    `go env GOVERSION` to be `go1.26.12`; `go build`; `go vet` for
     linux, windows and darwin; `go test`; and `govulncheck` v1.8.0
     under the same toolchain, so the floor's standard library is
     scanned too.

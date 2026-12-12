@@ -1,6 +1,6 @@
 module example.com/relay
 
-go 1.26.11
+go 1.26.12
 
 require github.com/maccavelli/go-selfupdate-lib v0.0.0
 

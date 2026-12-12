@@ -8,6 +8,26 @@ listed in the
 [migration guide](docs/guides/migrating-from-mcplib-selfupdate.md), one
 section per release, and each entry links its section and its records.
 
+## v1.26.4 - 2026-12-11
+
+See [the guide](docs/guides/migrating-from-mcplib-selfupdate.md#from-v1263-to-v1264),
+[0047-MADR](docs/decisions/0047-MADR-move-toolchain-to-go-1-27-5.md) and
+[0047-PLAN](docs/decisions/0047-PLAN-move-toolchain-to-go-1-27-5.md).
+
+### Security
+
+- The module requires Go 1.26.12, not 1.26.11, and is built and tested
+  with Go 1.27.5, not 1.27.4. Both older versions carry GO-2026-7049,
+  GO-2026-7051 and GO-2026-7052, in `net/http`, which `govulncheck`
+  reaches through `GitHubSource`'s client; Go 1.27.5 also fixes
+  GO-2026-7037, GO-2026-7038 and GO-2026-7039 in the standard library.
+  CI's `go126` job tests 1.26.12. A program on exactly Go 1.26.11 moves
+  to 1.26.12 or later to take this release; a program on Go 1.27 already
+  meets the floor.
+- For a caller that pins the new release, the publish workflow builds its
+  release tools with Go 1.27.5; a caller that still pins `v1.26.3` builds
+  them with 1.27.4.
+
 ## v1.26.3 - 2026-11-17
 
 See [the guide](docs/guides/migrating-from-mcplib-selfupdate.md#from-v1262-to-v1263),

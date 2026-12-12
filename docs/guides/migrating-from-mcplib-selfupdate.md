@@ -11,15 +11,19 @@ the fixes, and the behaviour they change, are in
 Do the migration under your own repository's records. This guide is the
 checklist, not the authorization.
 
-## 1. Go 1.26.11 or later
+## 1. Go 1.26.12 or later
 
-go-selfupdate-lib requires `go 1.26.11` from `v1.26.3` (`go 1.26.10` from
+go-selfupdate-lib requires `go 1.26.12` from `v1.26.4` (`go 1.26.11` from
+`v1.26.3`, `go 1.26.10` from
 `v1.17.2` to `v1.26.2`, `go 1.26.9` from `v1.16.0` to `v1.17.1`, and
 `go 1.27.1` from `v1.5.0` to `v1.15.2`), so
 `go get` raises your `go` directive to at least that. Move it
 deliberately first, and run your full test suite before changing
-anything else. Build and test with Go 1.27.4, a `toolchain go1.27.4`
-line, as this module is: it fixes GO-2026-6859, in `net/http`, which 1.27.3
+anything else. Build and test with Go 1.27.5, a `toolchain go1.27.5`
+line, as this module is: it fixes GO-2026-7049, -7051 and -7052, in
+`net/http`, which 1.27.4 and 1.26.11 carry
+([0047-MADR](../decisions/0047-MADR-move-toolchain-to-go-1-27-5.md)),
+as 1.27.4 fixed GO-2026-6859, in `net/http`, which 1.27.3
 and 1.26.10 carry
 ([0045-MADR](../decisions/0045-MADR-move-toolchain-to-go-1-27-4-and-floor-to-1-26-11.md)),
 as 1.27.3 fixed GO-2026-6809, which 1.27.2 and 1.26.9 carry
@@ -239,7 +243,7 @@ The steps below are prepare-commit-msg's, proven on a scratch copy of it at
 `selfupdate/cli/testdata/migration` files byte for byte, with exit codes 0,
 10 and 1.
 
-**`go.mod`.** Require go-selfupdate-lib `v1.26.3`, with `go 1.26.11`. The steps
+**`go.mod`.** Require go-selfupdate-lib `v1.26.4`, with `go 1.26.12`. The steps
 were proven at `v1.5.0`; every later release only adds to the API, so
 they still build. §6 to §19 list the behaviour later releases changed;
 among them, the `--json` result is now `schema_version` 4 (§13). `mcplib` stays
@@ -2199,6 +2203,34 @@ Adopting it:
   otherwise selects it.
 - **Move your workflow pins to `v1.26.3`,** so that the publish workflow
   builds its release tools with 1.27.4.
+- Nothing else is required.
+
+### From v1.26.3 to v1.26.4
+
+`v1.26.4` changes no exported API: `make apicheck` reports it compatible
+with `v1.26.3`. §26's `go get` above takes the current release. What
+changed, and why, is in
+[0047-MADR](../decisions/0047-MADR-move-toolchain-to-go-1-27-5.md).
+
+- **The floor is Go 1.26.12.** Go 1.26.11 and 1.27.4 carry GO-2026-7049,
+  GO-2026-7051 and GO-2026-7052, in `net/http`, which `govulncheck`
+  reaches through `GitHubSource`'s client. `go get` of `v1.26.4` raises a
+  `go 1.26.11` line to `go 1.26.12`.
+- **The toolchain is Go 1.27.5,** the `toolchain` line, which also fixes
+  GO-2026-7037, GO-2026-7038 and GO-2026-7039 in the standard library. CI
+  builds with it, and so do the publish workflow's release tools for a
+  caller that pins `v1.26.4`. CI's `go126` job tests the floor, 1.26.12.
+
+Adopting it:
+
+- **Build your program with Go 1.27.5 or 1.26.12.** The fix reaches your
+  binary only through your own toolchain: a `toolchain go1.27.5` line, or
+  your build host's Go.
+- **A program on exactly Go 1.26.11** with `GOTOOLCHAIN=local` moves to
+  1.26.12 or later to build against `v1.26.4`; the `go` command otherwise
+  selects it.
+- **Move your workflow pins to the commit of `v1.26.4`,** so that the
+  publish workflow builds its release tools with 1.27.5.
 - Nothing else is required.
 
 ### Check
