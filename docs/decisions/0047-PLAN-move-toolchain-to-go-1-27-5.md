@@ -380,3 +380,17 @@ Pass 3, 2026-12-11 (Phase 5 steps 3 and 4, after the owner's tag).
   fix above are staged and wait for the owner's commit; V6's final `git grep`
   is run against that commit. The callers' pin moves (gobble-cli 0088,
   magic-cli-remote 0258) are their own plans.
+
+### Post-tag commit landed (2026-12-11)
+
+The owner committed the pin commit and checker fix as `01e20a6` and pushed
+it. CI run 48921158538 on `01e20a6` ended `success`, 18 of 18 jobs; the Docs
+run 48921158554 ended `success`. V6's final `git grep -n 'v1\.26\.3'` outside
+`docs/decisions` and `docs/reports`, on that commit, finds only history: the
+`v1.26.3` CHANGELOG section and the `v1.26.4` entry's comparison, README's
+"`v1.26.3` requires 1.26.11" comparison, the guide's earlier migration
+sections and toolchain list, and the checker's comment and test data. The
+callers: gobble-cli moved its pins to `v1.26.4` and released `v0.13.0`
+(its 0088 PLAN is complete); magic-cli-remote's 0258 build is in progress.
+This PLAN stays `in-progress` until magic-cli-remote's pin move lands, its
+last open dependency.
