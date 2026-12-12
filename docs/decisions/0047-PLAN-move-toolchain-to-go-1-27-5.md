@@ -1,5 +1,5 @@
 ---
-status: in-progress
+status: complete
 date: 2026-12-11
 associated-madr: "0047-MADR-move-toolchain-to-go-1-27-5.md"
 ---
@@ -394,3 +394,10 @@ callers: gobble-cli moved its pins to `v1.26.4` and released `v0.13.0`
 (its 0088 PLAN is complete); magic-cli-remote's 0258 build is in progress.
 This PLAN stays `in-progress` until magic-cli-remote's pin move lands, its
 last open dependency.
+
+### Close (2026-12-12)
+
+magic-cli-remote's 0258 build, with its go-selfupdate-lib workflow pins and
+requirement at `v1.26.4`, was committed as `e5bbbae` and pushed; its CI run
+48994713505 ended `success` (9 of 9 jobs, Go 1.27.5). Both callers are on
+`v1.26.4`. Every Completion criterion is met; this PLAN is `complete`.
