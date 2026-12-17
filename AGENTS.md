@@ -158,7 +158,12 @@ Bootstrap exception: authoring `docs/decisions/NNNN-MADR-*`,
 *prior* pair. Putting source, tests, CI, or product config in that same commit
 is a violation.
 
-`git push` and tags still need an explicit ask in the same turn.
+Commits and pushes on a protected branch follow `sysadmin-git-branch-gates`:
+per-turn authorization, or a session grant from the owner's own message in this
+conversation, within its words. Each tag needs the owner's word in that turn.
+Each push that triggers a release or deployment needs the owner's word in that
+turn; no session grant covers either. A push to an unprotected branch still
+needs the owner's word in that turn.
 
 ## Records
 
