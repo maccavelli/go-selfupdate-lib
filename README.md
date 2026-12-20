@@ -32,11 +32,11 @@ carry GO-2026-7049, GO-2026-7051 and GO-2026-7052, in `net/http`
 ([0047-MADR](docs/decisions/0047-MADR-move-toolchain-to-go-1-27-5.md)). On
 2026-11-17 it found none in 1.27.4 and 1.26.11, where 1.27.3 and 1.26.10
 carry GO-2026-6859
-([0045-MADR](docs/decisions/0045-MADR-move-toolchain-to-go-1-27-4-and-floor-to-1-26-11.md)). Build your program with one of them. The current release is `v1.26.4`. `v1.5.0` was
+([0045-MADR](docs/decisions/0045-MADR-move-toolchain-to-go-1-27-4-and-floor-to-1-26-11.md)). Build your program with one of them. The current release is `v1.27.0`. `v1.5.0` was
 the first under this path:
 
 ```bash
-go get github.com/maccavelli/go-selfupdate-lib@v1.26.4
+go get github.com/maccavelli/go-selfupdate-lib@v1.27.0
 ```
 
 | Package | What it does |
@@ -185,7 +185,7 @@ release:
     contents: write
     id-token: write
     attestations: write
-  uses: maccavelli/go-selfupdate-lib/.github/workflows/publish-selfupdate-release.yml@70358cb2fdef26c66c2e7fb1d16d0829f44c409b # v1.26.4
+  uses: maccavelli/go-selfupdate-lib/.github/workflows/publish-selfupdate-release.yml@3bc0f45a663c5b2b0a476de0c707054725a09640 # v1.27.0
   with:
     artifact-name: <the uploaded artifact holding the staged release>
     products-json: '["<product>"]'

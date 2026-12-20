@@ -316,10 +316,17 @@ release. No history is rewritten.
     `git diff b22992b <tagged commit> -- .github/workflows/` is empty before
     the tag; a non-empty diff reruns the rehearsal on a new tag name.
 * **Phase 5 step 1, 2026-12-19.** Owner: "Pre-tag commit; tag when CI green
-  (Recommended)". The pre-tag commit (SHA filled in by the coordinator)
+  (Recommended)". The pre-tag commit (`3bc0f45a663c5b2b0a476de0c707054725a09640`)
   changes `CHANGELOG.md` (`## v1.27.0 - 2026-12-19`) and the migration guide
   (`### From v1.26.4 to v1.27.0`) only. `git diff b22992b -- .github/workflows/`
   is empty; `scripts/check-release-tag.sh v1.27.0` exits 0.
+* **Phase 5 steps 2 to 4, 2026-12-19.** Owner: "Pre-tag commit; tag when CI
+  green (Recommended)". The tag `v1.27.0` is annotated: tag object
+  `9771c5eaa682ddf0fd3a50eae6730a05d4ff9db1`, peeled commit
+  `3bc0f45a663c5b2b0a476de0c707054725a09640` (`git ls-remote origin
+  'refs/tags/v1.27.0^{}'`). The tag's CI run `50573561830` is green. Step 3
+  (the post-tag pointer commit, row N24) moves the current-release pointers
+  to `v1.27.0` / `3bc0f45`; the history lines stay.
 
 * **Record pass 1, 2026-12-18.** Records only. Rows N5 and N29 are open and
   put to the owner.

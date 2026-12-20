@@ -36,10 +36,10 @@ to this one too: the module was renamed, and the README says how.
 ## 2. The Go import
 
 ```bash
-go get github.com/maccavelli/go-selfupdate-lib@v1.26.4
+go get github.com/maccavelli/go-selfupdate-lib@v1.27.0
 ```
 
-`v1.26.4` is the current release. `v1.5.1` changes no API; its fixes are
+`v1.27.0` is the current release. `v1.5.1` changes no API; its fixes are
 in [From v1.5.0 to v1.5.1](#from-v150-to-v151). `v1.6.0` changed a few
 behaviours that `v1.5.x` had; they are listed in
 [6. From v1.5 to v1.6](#6-from-v15-to-v16).
@@ -166,7 +166,7 @@ In the job that publishes your release, change the `uses:` line and delete
 
 ```diff
 -    uses: maccavelli/mcplib/.github/workflows/publish-selfupdate-release.yml@<mcplib SHA> # mcplib v1.x.y
-+    uses: maccavelli/go-selfupdate-lib/.github/workflows/publish-selfupdate-release.yml@70358cb2fdef26c66c2e7fb1d16d0829f44c409b # v1.26.4
++    uses: maccavelli/go-selfupdate-lib/.github/workflows/publish-selfupdate-release.yml@3bc0f45a663c5b2b0a476de0c707054725a09640 # v1.27.0
      with:
        artifact-name: …
        products-json: …
@@ -191,7 +191,7 @@ In the job that publishes your release, change the `uses:` line and delete
   ([16](#16-from-v115-to-v116)), and changes nothing a current call
   passes. `v1.17.0` changes nothing in it, `v1.17.1` only its
   comments, and `v1.17.2` to `v1.26.4` nothing; the example pins
-  `v1.26.4`.
+  `v1.27.0`.
   Its check of a release of archives runs the pinned commit's own unpacker,
   though, which `v1.11.0` and `v1.11.1` tighten
   ([11](#11-from-v110-to-v111), [its `v1.11.1` part](#from-v1110-to-v1111)):
@@ -199,7 +199,7 @@ In the job that publishes your release, change the `uses:` line and delete
   later one.
   Tags are annotated, so the tag ref names a tag object, not the commit
   `uses:` needs. Resolve the commit with the peeled ref:
-  `git ls-remote https://github.com/maccavelli/go-selfupdate-lib 'refs/tags/v1.26.4^{}'`.
+  `git ls-remote https://github.com/maccavelli/go-selfupdate-lib 'refs/tags/v1.27.0^{}'`.
 - **`bridge-release` must go,** even when it is `false`. The workflow no
   longer declares it, and GitHub rejects an input the called workflow does
   not define. It only ever permitted `magic-cli-remote` `v0.16.0`, which is
@@ -245,7 +245,7 @@ The steps below are prepare-commit-msg's, proven on a scratch copy of it at
 `selfupdate/cli/testdata/migration` files byte for byte, with exit codes 0,
 10 and 1.
 
-**`go.mod`.** Require go-selfupdate-lib `v1.26.4`, with `go 1.26.12`. The steps
+**`go.mod`.** Require go-selfupdate-lib `v1.27.0`, with `go 1.26.12`. The steps
 were proven at `v1.5.0`; every later release only adds to the API, so
 they still build. §6 to §19 list the behaviour later releases changed;
 among them, the `--json` result is now `schema_version` 4 (§13). `mcplib` stays
@@ -2257,4 +2257,4 @@ Adopting it:
 ### Check
 
 - `go build ./...`, `go vet ./...` and `go test ./...` pass.
-- `go list -m github.com/maccavelli/go-selfupdate-lib` gives `v1.26.4`.
+- `go list -m github.com/maccavelli/go-selfupdate-lib` gives `v1.27.0`.
