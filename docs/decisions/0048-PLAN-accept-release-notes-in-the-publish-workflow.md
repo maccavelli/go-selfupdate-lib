@@ -287,6 +287,34 @@ release. No history is rewritten.
   * The CHANGELOG `### Unchanged` line is kept: `check_versions.py` requires
     it (the coordinator's default, already recorded as the Phase 1
     amendment above).
+* **Phase 4, 2026-12-19.** Code review of pass 1 (FIX REQUIRED, one Important:
+  `NotADirectoryError`, row N8) closed by build pass 2. Committed `b22992b` by
+  the coordinator under the owner's session grant, `.gitignore` left out, and
+  pushed to `main` (`fd82daf..b22992b`); the Docs workflow passed on it.
+* **N29 rehearsal, 2026-12-19.** Owner: "proceed with creating
+  go-selfupdate-lib-rehearsal", then "push both rehearsal tags when it's
+  ready". The coordinator created the public scratch repository
+  `maccavelli/go-selfupdate-lib-rehearsal` and enabled immutable releases
+  through the REST endpoint `PUT /repos/{owner}/{repo}/immutable-releases`
+  (read back `{"enabled":true}`). Its `main` (`f09440c`) holds a minimal
+  caller: two workflows calling `build-selfupdate-release.yml` and
+  `publish-selfupdate-release.yml` pinned to `b22992b`, `sign: false`.
+  * Case A, tag `v0.0.1` with `release-notes-file:
+    docs/release-notes/v0.0.1.md` (first line `REHEARSAL-NOTES-MARKER 0048`):
+    run passed. `gh release view v0.0.1 --json body,isImmutable` read the
+    marker line and the caller's paragraph first, then GitHub's generated
+    `**Full Changelog**` line; `isImmutable` true, not a draft;
+    `gh release verify v0.0.1` exit 0 (two assets attested). N5 (prepend) is
+    confirmed on GitHub.
+  * Case B, tag `v0.0.2`, no `release-notes-file`: run passed. The body is the
+    generated `**Full Changelog**` line alone; `isImmutable` true;
+    `gh release verify v0.0.2` exit 0. Callers that pass no input keep
+    today's behaviour.
+  * The rehearsal ran at `b22992b`, not at the post-tag pointer commit's
+    parent named by Phase 5 step 5: the pre-tag commit changes only
+    `CHANGELOG.md` and the guide. Phase 5 confirms
+    `git diff b22992b <tagged commit> -- .github/workflows/` is empty before
+    the tag; a non-empty diff reruns the rehearsal on a new tag name.
 
 * **Record pass 1, 2026-12-18.** Records only. Rows N5 and N29 are open and
   put to the owner.
