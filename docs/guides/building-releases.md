@@ -199,6 +199,18 @@ jobs:
 
 - **Signing is opt-in:** `sign`, `note-verifier-key` and the
   `SELFUPDATE_NOTE_KEY` secret are left out above; step 13 adds them.
+- **Release notes are opt-in:** `release-notes-file` names a file in your
+  repository, such as `docs/release-notes/v1.5.0.md`. The workflow reads it
+  at the tagged commit, checks it before anything is created, and puts its
+  text above the notes GitHub generates. Commit the file before the tag:
+
+  ```yaml
+      release-notes-file: docs/release-notes/v1.5.0.md
+  ```
+
+  The caller's `with:` accepts expressions, so
+  `docs/release-notes/${{ github.ref_name }}.md` names one file per tag.
+  Left out, the release is exactly what it was.
 - **Pin both to the full commit SHA of a release tag,** as this
   repository tells callers; neither workflow checks it. Tags are
   annotated; resolve the commit with
@@ -380,6 +392,22 @@ CGO_ENABLED=0 GOOS=<os> GOARCH=<arch> GOFLAGS=-mod=readonly GOTOOLCHAIN=local GO
 | `publish-selfupdate-release: sign needs note-verifier-key` | `sign: true` without `note-verifier-key`, or with it set from an empty variable (step 13) |
 | `selfupdate-note: SELFUPDATE_NOTE_KEY is empty: the caller must pass the secret to the workflow` | `sign: true`, but the caller's `secrets:` does not pass `SELFUPDATE_NOTE_KEY`, or the secret is empty (step 13) |
 | `selfupdate-note: the note does not open with -verifier-key: …` | `note-verifier-key` is not the verifier key of the signer key in `SELFUPDATE_NOTE_KEY` (step 13) |
+| `publish-selfupdate-release: release notes file <path>: the path is absolute` | the path starts with `/`; give a path relative to the repository root; nothing was created |
+| `publish-selfupdate-release: release notes file <path>: the path is longer than 255 bytes` | a path over 255 bytes; nothing was created |
+| `publish-selfupdate-release: release notes file <path>: the path has a backslash` | a `\` in the path; use `/`; nothing was created |
+| `publish-selfupdate-release: release notes file <path>: the path has a character outside A-Z a-z 0-9 . _ / -` | a space, a non-ASCII or other character in the path; nothing was created |
+| `publish-selfupdate-release: release notes file <path>: the path has a '..' component` | a `..` in the path; nothing was created |
+| `publish-selfupdate-release: release notes file <path>: the path has a '.' component` | a `.` component, as in `./notes.md`; nothing was created |
+| `publish-selfupdate-release: release notes file <path>: the path has an empty component` | a `//` or a trailing `/` in the path; nothing was created |
+| `publish-selfupdate-release: release notes file <path>: the path is or passes through a symbolic link` | the file, or a directory on its path, is a symbolic link; nothing was created |
+| `publish-selfupdate-release: release notes file <path>: the file is missing at the tagged commit` | the file is not committed at the tag's commit, or the path is misspelt; nothing was created |
+| `publish-selfupdate-release: release notes file <path>: the path is not a regular file` | the path names a directory or another kind of file; nothing was created |
+| `publish-selfupdate-release: release notes file <path>: the file is empty or holds only whitespace` | a notes file with no text; nothing was created |
+| `publish-selfupdate-release: release notes file <path>: the file is larger than 65536 bytes` | a notes file over 65,536 bytes; nothing was created |
+| `publish-selfupdate-release: release notes file <path>: the file holds a NUL byte` | a binary file, not text; nothing was created |
+| `publish-selfupdate-release: release notes file <path>: the file is not valid UTF-8` | a notes file in another encoding; nothing was created |
+| `publish-selfupdate-release: release notes file <path>: the file starts with a UTF-8 byte order mark` | an editor saved the file with a byte order mark; save it without one; nothing was created |
+| `publish-selfupdate-release: release notes file <path>: the file is a Git LFS pointer, not the notes text` | the notes file is stored with Git LFS, which the check-out does not fetch; keep it out of LFS; nothing was created |
 | `publish-selfupdate-release: this gh has no 'release verify'`, `… this gh's release view has no isImmutable` or `… gh <version> is older than 2.81.0` | the runner's `gh` is older than 2.81.0, which the publish job needs to check that the release is immutable; nothing was published |
 
 A failed `sign` publishes nothing. A publish that failed after it

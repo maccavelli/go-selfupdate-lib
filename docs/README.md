@@ -118,6 +118,8 @@ name, and the files they cite moved with the rename
 | 0046 | PLAN | [Implement the golangci-lint v2.15.0 move](decisions/0046-PLAN-move-golangci-lint-to-v2-15-0.md) | in-progress |
 | 0047 | MADR | [Build and test with Go 1.27.5 through the `toolchain` line, and settle the floor against the same advisories](decisions/0047-MADR-move-toolchain-to-go-1-27-5.md) | accepted |
 | 0047 | PLAN | [Implement Go 1.27.5 as the toolchain and settle the floor](decisions/0047-PLAN-move-toolchain-to-go-1-27-5.md) | complete |
+| 0048 | MADR | [Accept an optional release notes file in the publish workflow](decisions/0048-MADR-accept-release-notes-in-the-publish-workflow.md) | accepted |
+| 0048 | PLAN | [Implement the publish workflow's release notes file input](decisions/0048-PLAN-accept-release-notes-in-the-publish-workflow.md) | in-progress |
 
 ## I want to…
 

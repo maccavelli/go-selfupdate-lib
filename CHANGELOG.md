@@ -8,6 +8,24 @@ listed in the
 [migration guide](docs/guides/migrating-from-mcplib-selfupdate.md), one
 section per release, and each entry links its section and its records.
 
+## Unreleased
+
+See [0048-MADR](docs/decisions/0048-MADR-accept-release-notes-in-the-publish-workflow.md) and
+[0048-PLAN](docs/decisions/0048-PLAN-accept-release-notes-in-the-publish-workflow.md).
+
+### Added
+
+- `publish-selfupdate-release.yml` takes an optional `release-notes-file`,
+  a path in the calling repository. The file is read at the tagged commit,
+  checked before any release is created, and put at the top of the
+  release's notes, above the notes GitHub generates. A caller that sets
+  nothing gets the release it gets today.
+
+### Unchanged
+
+- The module still requires Go 1.26.12, and is built and tested with
+  Go 1.27.5, as in v1.26.4; this release changes neither.
+
 ## v1.26.4 - 2026-12-11
 
 See [the guide](docs/guides/migrating-from-mcplib-selfupdate.md#from-v1263-to-v1264),

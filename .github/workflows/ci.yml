@@ -318,6 +318,7 @@ jobs:
           ./scripts/check-workflows.sh --rule pins .github/workflows/docs.yml
           ./scripts/check-workflows_test.sh
           ./scripts/workflow-shape_test.sh
+          python3 scripts/release_notes_test.py
 
   # The module's floor, go 1.26.12; GOTOOLCHAIN=local stops the toolchain
   # line switching to 1.27.5, and go-version, not go-version-file, keeps

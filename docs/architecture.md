@@ -679,7 +679,8 @@ or a product with no `identity_args` (`plan.go`). Its outputs are
 `publish-selfupdate-release.yml` is called with `artifact-name`,
 `products-json`, `platforms-json` and `extra-assets-json`, and optionally
 `prerelease-channels-json` (default `[]`), `sign` (default `false`),
-`note-verifier-key` and the secret `SELFUPDATE_NOTE_KEY`. Its token has
+`note-verifier-key`, `release-notes-file` (default `''`) and the secret
+`SELFUPDATE_NOTE_KEY`. Its token has
 `contents: write`, `id-token: write` and `attestations: write`.
 
 With `sign: true`, a `sign` job runs first, in the caller's environment
@@ -706,22 +707,34 @@ On a tag ref, in order, `publish`:
    `prerelease-channels-json`, the rule `NewSemverPolicy` applies;
 4. refuses an existing release (`refuse-existing-release.sh`), after
    proving the repository itself is readable;
-5. downloads the caller's artifact to `staging/`;
-6. validates the staged set (`verify-selfupdate-release.sh`): regular files
+5. with `release-notes-file` set only, checks the caller out at the tagged
+   commit into `.release-notes-source` (a sibling of `staging/`, so the
+   download is unaffected) and runs `scripts/release_notes.py` on the file.
+   The script refuses a path that is absolute or has a `..`, `.` or empty
+   component, a backslash or a character outside `A-Z a-z 0-9 . _ / -`, or
+   is over 255 bytes; a symbolic link on the path; a file that is missing
+   or not a regular file, empty or only whitespace, over 65,536 bytes, not
+   UTF-8 or holding a NUL byte, starting with a byte order mark, or a Git
+   LFS pointer. It copies an accepted file byte for byte to
+   `$RUNNER_TEMP/release-notes/notes.md` and hands the path on. Every
+   refusal happens before anything is created
+   ([0048-MADR](decisions/0048-MADR-accept-release-notes-in-the-publish-workflow.md));
+6. downloads the caller's artifact to `staging/`;
+7. validates the staged set (`verify-selfupdate-release.sh`): regular files
    only, safe extra names, and a `SHA256SUMS` parsed exactly as the client
    parses it. Both parsers run the fixtures in
    `selfupdate/testdata/manifest-parity/`. A `format` on every platform
    object makes the release one of archives,
    `<product>-<os>-<arch>.<format>`, and `SHA256SUMS` lists those;
-7. for a release of archives only, sets up Go from its own `go.mod` and
+8. for a release of archives only, sets up Go from its own `go.mod` and
    runs `selfupdate-release check`, which reads each tar.gz and gz to its
    end with gzip (one member, its checksum, nothing after it), then
    unpacks each archive with the client's own unpacker and checks the
    program's image;
-8. with `sign: true` only, downloads the `sign` job's `SHA256SUMS.note`
+9. with `sign: true` only, downloads the `sign` job's `SHA256SUMS.note`
    to `staging/` and requires it. The validation above refuses a staged
    note, so the only note published is the signer's;
-9. creates a draft, uploads the files (one argument each), attests them,
+10. creates a draft, uploads the files (one argument each), attests them,
    publishes, and waits for the release to be immutable and verified. A
    prerelease tag is created with `--prerelease --latest=false`, so it
    never becomes the release stable clients read. A stable tag below the
@@ -729,7 +742,10 @@ On a tag ref, in order, `publish`:
    with `--latest=false` too (`release-latest-flag.sh`), so clients keep
    seeing the newest one. When the current latest is not `vX.Y.Z`, the
    highest published stable `vX.Y.Z` stands in for it. A timeout on
-   immutability says whether the repository's setting is off.
+   immutability says whether the repository's setting is off. With a
+   notes file, the create command also gets `--notes-file`, beside
+   `--generate-notes`: the file's text comes first, and GitHub puts the
+   generated part after it. The publish step passes no notes flag.
 
 The job runs in the concurrency group
 `go-selfupdate-lib-publish-<repository>`, never cancelling a run in

@@ -17,7 +17,16 @@
 #     no continue-on-error; publish needs sign, runs after a successful or
 #     a skipped sign only, and adds the note after the archive check and
 #     before the draft
-#     (docs/decisions/0025-MADR-align-with-go-sdk-design-practices.md D10).
+#     (docs/decisions/0025-MADR-align-with-go-sdk-design-practices.md D10);
+#   - the release notes file is optional (a string input, default empty);
+#     its checkout, pinned like the tools checkout, and its check run only
+#     when it is set, after the existing-release refusal and before the
+#     download, with no continue-on-error; the input reaches the check
+#     through env only; the create step's args line is unchanged and gains
+#     --notes-file once, only when the checked path is not empty; the
+#     publish step and the sign job never name the notes; CI runs
+#     release_notes_test.py
+#     (docs/decisions/0048-MADR-accept-release-notes-in-the-publish-workflow.md).
 #
 # build-selfupdate-release.yml:
 #   - the token is contents: read only, at the top and in no job;
@@ -154,6 +163,57 @@ for i, what in ((add, "note download"), (require, "note check")):
     step = publish[i] if i >= 0 else {}
     check(step.get("if") == "inputs.sign", "the %s runs exactly when signing" % what)
     check("continue-on-error" not in step, "the %s has no continue-on-error" % what)
+
+# docs/decisions/0048-MADR-accept-release-notes-in-the-publish-workflow.md:
+# the optional release notes file (rows N1, N3, N4, N16 to N20, N25).
+notes_in = inputs.get("release-notes-file", {})
+check(notes_in.get("required") is False and notes_in.get("type") == "string" and notes_in.get("default") == "",
+      "the release-notes-file input is optional, a string, default empty")
+NOTES_IF = "inputs.release-notes-file != ''"
+refuse = index(publish, "Refuse an existing release")
+download = index(publish, "Download the staged release artifact")
+notes_co = index(publish, "Check out the release notes source")
+notes_ck = index(publish, "Check the release notes file")
+check(0 <= refuse < notes_co < notes_ck < download < draft,
+      "the notes checkout and check run after the existing-release refusal and before the download and the draft")
+for i, what in ((notes_co, "notes checkout"), (notes_ck, "notes check")):
+    step = publish[i] if i >= 0 else {}
+    check(step.get("if") == NOTES_IF, "the %s runs exactly when release-notes-file is set" % what)
+    check("continue-on-error" not in step, "the %s has no continue-on-error" % what)
+nco = publish[notes_co] if notes_co >= 0 else {}
+tools_co = publish[checkout] if checkout >= 0 else {}
+check(nco.get("with", {}).get("repository") == "${{ github.repository }}"
+      and nco.get("with", {}).get("ref") == "${{ github.sha }}",
+      "the notes checkout reads the caller's repository at the tagged commit")
+check(nco.get("with", {}).get("path") == ".release-notes-source" and nco.get("with", {}).get("persist-credentials") is False,
+      "the notes checkout goes to .release-notes-source without persisted credentials")
+check(nco.get("uses") and nco.get("uses") == tools_co.get("uses"),
+      "the notes checkout uses the same pinned actions/checkout as the tools checkout")
+nck = publish[notes_ck] if notes_ck >= 0 else {}
+check(nck.get("id") == "notes" and "release_notes.py" in nck.get("run", ""), "the notes check has id notes and runs release_notes.py")
+check(nck.get("env", {}).get("NOTES_FILE") == "${{ inputs.release-notes-file }}" and "${{" not in nck.get("run", ""),
+      "the notes check reads the input through env only")
+create = publish[draft] if draft >= 0 else {}
+create_run = create.get("run", "")
+check("args=(--draft --verify-tag --generate-notes)" in [ln.strip() for ln in create_run.splitlines()],
+      "the create step's args line is unchanged")
+check('*-*) args+=(--prerelease --latest=false) ;;' in create_run and 'args+=("$latest_flag")' in create_run,
+      "the prerelease and latest-flag lines are unchanged")
+check(create.get("env", {}).get("NOTES_PATH") == "${{ steps.notes.outputs.path }}",
+      "the create step reads the notes path from the notes check's output")
+check(create_run.count("--notes-file") == 1
+      and re.search(r'if \[ -n "\$NOTES_PATH" \]; then\n\s+args\+=\(--notes-file "\$NOTES_PATH"\)\n\s*fi', create_run) is not None,
+      "--notes-file is added once, only when NOTES_PATH is not empty")
+check("--notes" not in publish[index(publish, "Publish the draft")].get("run", ""),
+      "the publish step passes no notes flag")
+check("release-notes-file" not in yaml.safe_dump(sign_job) and "release-notes" not in yaml.safe_dump(sign_job),
+      "the sign job does not name the release notes file")
+check(nco.get("with", {}).get("path", "").split("/")[0] not in ("staging", ""),
+      "the notes source is not under staging/")
+ci_verify = [st.get("run", "") for j in load(sys.argv[3])["jobs"].values() for st in j.get("steps", [])
+             if st.get("name") == "Verify the workflow contract"]
+check(len(ci_verify) == 1 and "python3 scripts/release_notes_test.py" in ci_verify[0],
+      "CI's workflow contract step runs release_notes_test.py")
 
 doc = load(sys.argv[2])
 jobs = doc["jobs"]

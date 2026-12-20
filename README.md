@@ -164,7 +164,10 @@ client's own unpacker before publishing. The optional
 `vX.Y.Z-NAME.N` prereleases for, which never become the latest release; the
 default `[]` publishes stable tags only. A stable tag lower than the
 current latest, such as a backport, is published without becoming the
-latest release either, so clients keep seeing the newest one.
+latest release either, so clients keep seeing the newest one. The optional
+`release-notes-file` names a file in the calling repository, read at the
+tagged commit and checked before anything is created, whose text is put
+above the notes GitHub generates.
 
 With `sign: true`, `note-verifier-key` and the `SELFUPDATE_NOTE_KEY`
 secret, the publish workflow also signs `SHA256SUMS` with a release
