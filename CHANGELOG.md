@@ -8,9 +8,10 @@ listed in the
 [migration guide](docs/guides/migrating-from-mcplib-selfupdate.md), one
 section per release, and each entry links its section and its records.
 
-## Unreleased
+## v1.27.0 - 2026-12-19
 
-See [0048-MADR](docs/decisions/0048-MADR-accept-release-notes-in-the-publish-workflow.md) and
+See [the guide](docs/guides/migrating-from-mcplib-selfupdate.md#from-v1264-to-v1270),
+[0048-MADR](docs/decisions/0048-MADR-accept-release-notes-in-the-publish-workflow.md) and
 [0048-PLAN](docs/decisions/0048-PLAN-accept-release-notes-in-the-publish-workflow.md).
 
 ### Added

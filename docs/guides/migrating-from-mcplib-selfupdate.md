@@ -2235,6 +2235,25 @@ Adopting it:
   publish workflow builds its release tools with 1.27.5.
 - Nothing else is required.
 
+### From v1.26.4 to v1.27.0
+
+`v1.27.0` changes no exported API: `make apicheck` reports it compatible
+with `v1.26.4`. §26's `go get` above takes the current release. What
+changed, and why, is in
+[0048-MADR](../decisions/0048-MADR-accept-release-notes-in-the-publish-workflow.md).
+
+- **The publish workflow takes an optional `release-notes-file` input,**
+  a path in your repository. The file is read at the tagged commit,
+  checked before any release is created, and put at the top of the
+  release's notes, above the notes GitHub generates. A caller that sets
+  nothing gets the release it gets today.
+
+Adopting it:
+
+- **Move your workflow pins to the commit of `v1.27.0`** to use the new
+  input; a caller that does not need it may stay on its pin.
+- Nothing else is required.
+
 ### Check
 
 - `go build ./...`, `go vet ./...` and `go test ./...` pass.
